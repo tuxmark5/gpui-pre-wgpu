@@ -330,7 +330,28 @@ impl CosmicTextSystemState {
         self.font_ids_by_family_cache.clear();
         let db = self.font_system.db_mut();
         for bytes in fonts {
-            db.load_font_source(cosmic_text::fontdb::Source::Binary(Arc::new(bytes)));
+            let ids = db.load_font_source(cosmic_text::fontdb::Source::Binary(Arc::new(bytes)));
+
+            // penguin: an app's font shadows the system's faces of its family. Matching takes
+            // every face of the family, and a system face of the same style ties with the app's
+            // and wins, loaded first: a stale copy installed under `~/.fonts` drew its own
+            // glyphs, and fell back for the ones it lacked (the UI font's newer icons)
+            let families = ids
+                .iter()
+                .filter_map(|id| db.face(*id))
+                .flat_map(|face| face.families.iter().map(|(family, _)| family.clone()))
+                .collect::<Vec<_>>();
+
+            let shadowed = db
+                .faces()
+                .filter(|face| !matches!(face.source, cosmic_text::fontdb::Source::Binary(_)))
+                .filter(|face| face.families.iter().any(|(family, _)| families.contains(family)))
+                .map(|face| face.id)
+                .collect::<Vec<_>>();
+
+            for id in shadowed {
+                db.remove_face(id);
+            }
         }
         Ok(())
     }
