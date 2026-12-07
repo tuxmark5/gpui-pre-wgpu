@@ -1,16 +1,16 @@
 [package]
 name = "gpui-pre-wgpu"
-version = "0.3.14"
+version = "0.3.16"
 edition = { workspace = true }
 publish = true
 license = "Apache-2.0"
-description = "Zed's `gpui_wgpu` crate (gpui-pre snapshot of zed@f126950)"
+description = "Zed's `gpui_wgpu` crate (gpui-pre snapshot of zed@344bcda)"
 repository = "https://github.com/zed-industries/zed"
 
 [package.metadata.gpui-pre]
 zed-crate = "gpui_wgpu"
 zed-version = "0.1.0"
-zed-rev = "f126950f9d3b62666f97437ae5d4ccac2272c4db"
+zed-rev = "344bcda06a42124147911e689684d48a8853ef6b"
 
 [lib]
 path = "src/gpui_wgpu.rs"
@@ -27,7 +27,6 @@ test-support = ["gpui/test-support", "dep:image"]
 gpui = { workspace = true }
 anyhow = { workspace = true }
 bytemuck = { workspace = true }
-collections = { workspace = true }
 cosmic-text = "0.19.0"
 etagere = { workspace = true }
 itertools = { workspace = true }
@@ -38,6 +37,7 @@ profiling = { workspace = true }
 raw-window-handle = { workspace = true }
 smallvec = { workspace = true }
 swash = { workspace = true }
+ttf-parser = "0.25"
 unicode-bidi = { workspace = true }
 unicode-segmentation = { workspace = true }
 gpui_util = { workspace = true }
