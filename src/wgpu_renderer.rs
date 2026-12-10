@@ -21,6 +21,11 @@ const MAX_INSTANCE_BUFFER_SIZE: u64 = 256 * 1024 * 1024;
 
 const INSTANCE_TEXTURE_TEXEL_SIZE: u64 = 16;
 
+/// penguin: wgpu-core clears a texture's unwritten texels with copies from a 512 KiB zero buffer,
+/// and panics when one row does not fit in it. Firefox's WebGL2 reports a 65536 max dimension, so a
+/// full-width `Rgba32Uint` row would be 1 MiB; 16384 texels keep a row at 256 KiB.
+const INSTANCE_TEXTURE_MAX_WIDTH: u32 = 16384;
+
 /// Shader variant for backends with storage buffer support.
 const STORAGE_BUFFER_SHADERS: &str = concat!(
     include_str!("shaders.wgsl"),
@@ -694,7 +699,8 @@ impl WgpuRendererCore {
         max_texture_dimension: u32,
     ) -> (InstanceData, u64) {
         let texel_count = requested_capacity.div_ceil(INSTANCE_TEXTURE_TEXEL_SIZE);
-        let width = texel_count.min(u64::from(max_texture_dimension)).max(1) as u32;
+        let max_width = max_texture_dimension.min(INSTANCE_TEXTURE_MAX_WIDTH);
+        let width = texel_count.min(u64::from(max_width)).max(1) as u32;
         let height = texel_count
             .div_ceil(u64::from(width))
             .min(u64::from(max_texture_dimension))
@@ -1223,7 +1229,9 @@ impl WgpuRendererCore {
             instance_data_alignment,
         ) = if uses_texture_instance_data {
             let max_texture_dimension = device.limits().max_texture_dimension_2d;
-            let max_instance_data_size = (u64::from(max_texture_dimension).pow(2)
+            let max_width = max_texture_dimension.min(INSTANCE_TEXTURE_MAX_WIDTH);
+            let max_instance_data_size = (u64::from(max_width)
+                * u64::from(max_texture_dimension)
                 * INSTANCE_TEXTURE_TEXEL_SIZE)
                 .min(MAX_INSTANCE_BUFFER_SIZE);
             let initial_capacity = (2 * 1024 * 1024).min(max_instance_data_size);
